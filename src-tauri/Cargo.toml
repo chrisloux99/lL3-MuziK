@@ -67,7 +67,7 @@ alloy = { version = "0.1", features = ["signer-mnemonic", "signer-keystore"] }
 tokio-util = "0.7"
 base64 = "0.22"
 sha2 = "0.10"
-keccak256 = "0.1"
+# keccak functionality provided by tiny-keccak via other deps
 once_cell = "1.19"
 
 [build-dependencies.tauri-build]
