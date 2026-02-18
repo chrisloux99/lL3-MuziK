@@ -1,0 +1,38 @@
+{
+    "accountAssociation": {
+        "header": "",
+        "payload": "",
+        "signature": ""
+    },
+    "miniapp": {
+        "version": "1",
+        "name": "iL3-MuziK",
+        "homeUrl": "https://il3muzik.app",
+        "iconUrl": "https://il3muzik.app/icon-192x192.png",
+        "splashImageUrl": "https://il3muzik.app/splash.png",
+        "splashBackgroundColor": "#667eea",
+        "webhookUrl": "https://api.il3muzik.app/webhook",
+        "subtitle": "Decentralized Music with OnChain Rewards",
+        "description": "Stream music and earn crypto rewards. Artists get 70% instantly on every stream.",
+        "screenshotUrls": [
+            "https://il3muzik.app/screenshots/screenshot1.png",
+            "https://il3muzik.app/screenshots/screenshot2.png",
+            "https://il3muzik.app/screenshots/screenshot3.png"
+        ],
+        "primaryCategory": "music",
+        "tags": [
+            "music",
+            "streaming",
+            "crypto",
+            "rewards",
+            "web3",
+            "blockchain"
+        ],
+        "heroImageUrl": "https://il3muzik.app/hero.png",
+        "tagline": "Stream, Earn, Own",
+        "ogTitle": "iL3-MuziK - Decentralized Music Streaming",
+        "ogDescription": "Stream millions of songs with blockchain-backed rewards. Artists earn 70% per stream.",
+        "ogImageUrl": "https://il3muzik.app/og-image.png",
+        "noindex": false
+    }
+}

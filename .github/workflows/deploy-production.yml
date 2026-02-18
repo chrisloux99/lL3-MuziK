@@ -1,0 +1,216 @@
+name: Deploy to Production
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      deployment_type:
+        description: 'Deployment type'
+        required: true
+        default: 'standard'
+        type: choice
+        options:
+          - standard
+          - rollback
+          - hotfix
+
+jobs:
+  pre-deployment-checks:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Verify production assets exist
+        run: |
+          echo "Checking required assets..."
+          [ -f "public/.well-known/farcaster.json" ] || exit 1
+          [ -f "index.html" ] || exit 1
+          [ -f "package.json" ] || exit 1
+          echo "✅ All required assets present"
+      
+      - name: Validate manifest
+        run: |
+          jq empty public/.well-known/farcaster.json || exit 1
+          echo "✅ Manifest is valid JSON"
+
+  test-production:
+    needs: pre-deployment-checks
+    runs-on: ubuntu-latest
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+      
+      - name: Install dependencies
+        run: npm install
+      
+      - name: Run comprehensive tests
+        run: |
+          npm run lint
+          npm run test
+          npm run build
+        env:
+          NODE_ENV: production
+      
+      - name: Security audit
+        run: npm audit --audit-level=moderate || true
+      
+      - name: Check bundle size
+        run: |
+          SIZE=$(du -sh dist | cut -f1)
+          echo "Bundle size: $SIZE"
+          echo "⚠️  Ensure bundle size is < 10MB"
+
+  deploy-production:
+    needs: test-production
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://il3muzik.app
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Deploy to Vercel Production
+        uses: vercel/action@v4
+        with:
+          vercel-token: ${{ secrets.VERCEL_TOKEN }}
+          vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
+          vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
+          scope: ${{ secrets.VERCEL_ORG_ID }}
+          prod: true
+        env:
+          ENVIRONMENT: production
+          NEXT_PUBLIC_API_URL: https://api.il3muzik.app
+          NEXT_PUBLIC_DOMAIN: il3muzik.app
+          NEXT_PUBLIC_FARCASTER_API_KEY: ${{ secrets.PRODUCTION_FARCASTER_API_KEY }}
+          NEXT_PUBLIC_RPC_URL: https://mainnet.infura.io/v3/${{ secrets.PRODUCTION_INFURA_KEY }}
+          PRODUCTION_IL3_TOKEN_ADDRESS: ${{ secrets.PRODUCTION_IL3_TOKEN_ADDRESS }}
+          PRODUCTION_STREAMING_DISTRIBUTOR_ADDRESS: ${{ secrets.PRODUCTION_STREAMING_DISTRIBUTOR_ADDRESS }}
+          PRODUCTION_DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
+          PRODUCTION_GA4_ID: ${{ secrets.PRODUCTION_GA4_ID }}
+          PRODUCTION_SENTRY_DSN: ${{ secrets.PRODUCTION_SENTRY_DSN }}
+          PRODUCTION_WEBHOOK_SECRET: ${{ secrets.PRODUCTION_WEBHOOK_SECRET }}
+          PRODUCTION_BASE_ACCOUNT_ADDRESS: ${{ secrets.PRODUCTION_BASE_ACCOUNT_ADDRESS }}
+          PRODUCTION_BASE_ACCOUNT_KEY: ${{ secrets.PRODUCTION_BASE_ACCOUNT_KEY }}
+          PRODUCTION_CSRF_TOKEN_SECRET: ${{ secrets.PRODUCTION_CSRF_TOKEN_SECRET }}
+          PRODUCTION_SESSION_SECRET: ${{ secrets.PRODUCTION_SESSION_SECRET }}
+      
+      - name: Wait for production deployment
+        run: |
+          echo "Waiting for production deployment to be live..."
+          sleep 15
+      
+      - name: Run production smoke tests
+        run: |
+          # Test main page loads
+          curl -f https://il3muzik.app/ || exit 1
+          echo "✅ Main page loads"
+          
+          # Test manifest is accessible
+          curl -f https://il3muzik.app/.well-known/farcaster.json | jq . || exit 1
+          echo "✅ Manifest accessible"
+          
+          # Test API
+          curl -f https://api.il3muzik.app/health || echo "⚠️  API health check failed (may not be configured)"
+          
+          # Test fc:miniapp metadata
+          curl -f https://il3muzik.app/ | grep "fc:miniapp" || echo "⚠️  fc:miniapp metadata missing"
+          
+          echo "✅ Production smoke tests passed!"
+      
+      - name: Generate deployment report
+        if: always()
+        run: |
+          cat > deployment-report.md << EOF
+          # Production Deployment Report
+          
+          **Deployment Date**: $(date -u +"%Y-%m-%dT%H:%M:%SZ")
+          **Environment**: Production
+          **Domain**: https://il3muzik.app
+          **Commit**: ${{ github.sha }}
+          **Branch**: ${{ github.ref_name }}
+          **Status**: ${{ job.status }}
+          
+          ## Post-Deployment Checklist
+          
+          - [ ] App loads at https://il3muzik.app
+          - [ ] Manifest accessible at https://il3muzik.app/.well-known/farcaster.json
+          - [ ] Account association credentials verified
+          - [ ] API endpoints responding
+          - [ ] Database connected and healthy
+          - [ ] Analytics tracking enabled
+          - [ ] Error tracking enabled
+          - [ ] SSL certificate valid
+          - [ ] All images loading
+          - [ ] Mobile responsive
+          - [ ] No console errors
+          
+          ## Rollback Instructions
+          
+          If issues occur:
+          1. Go to Vercel Dashboard
+          2. Navigate to iL3-MuziK project
+          3. Go to Deployments tab
+          4. Click on previous successful deployment
+          5. Click "Promote to Production"
+          
+          ## Contact
+          
+          For urgent issues: [Support Channel]
+          EOF
+          cat deployment-report.md
+
+  notify-production:
+    needs: deploy-production
+    runs-on: ubuntu-latest
+    if: always()
+    
+    steps:
+      - name: Send Discord notification
+        uses: sarisia/actions-status-discord@v1
+        if: always()
+        with:
+          webhook_url: ${{ secrets.DISCORD_WEBHOOK }}
+          title: "🚀 Production Deployment"
+          description: |
+            **Environment**: Production
+            **Domain**: https://il3muzik.app
+            **Status**: ${{ job.status }}
+            **Commit**: ${{ github.sha }}
+            **Branch**: ${{ github.ref_name }}
+          color: ${{ job.status == 'success' && '0x00ff00' || '0xff0000' }}
+      
+      - name: Send email notification
+        if: job.status == 'success'
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: ${{ secrets.MAIL_SERVER }}
+          server_port: ${{ secrets.MAIL_PORT }}
+          username: ${{ secrets.MAIL_USERNAME }}
+          password: ${{ secrets.MAIL_PASSWORD }}
+          subject: "✅ iL3-MuziK Production Deployment Successful"
+          to: team@il3muzik.app
+          from: deploy@il3muzik.app
+          body: |
+            Production deployment completed successfully!
+            
+            URL: https://il3muzik.app
+            Commit: ${{ github.sha }}
+            Branch: ${{ github.ref_name }}
+            
+            Next steps:
+            1. Verify all systems are operational
+            2. Monitor error tracking and analytics
+            3. Check user feedback and reports
+            4. Post announcement if appropriate

@@ -3,7 +3,7 @@
     "macOSPrivateApi": false,
     "windows": [
       {
-        "title": "Moosync",
+        "title": "iL3-MuziK",
         "label": "main",
         "url": "/main/allsongs",
         "height": 800,
@@ -51,7 +51,7 @@
   "bundle": {
     "active": true,
     "createUpdaterArtifacts": true,
-    "shortDescription": "Moosync",
+    "shortDescription": "iL3-MuziK - Decentralized Music Platform with OnChain Rewards",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -72,7 +72,7 @@
       "minSdkVersion": 26
     }
   },
-  "identifier": "app.moosync.moosync",
+  "identifier": "app.il3.muzik",
   "plugins": {
     "deep-link": {
       "mobile": [
@@ -85,7 +85,7 @@
       ],
       "desktop": {
         "schemes": [
-          "moosync"
+          "il3muzik"
         ]
       }
     },
@@ -98,6 +98,6 @@
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEQ4MDc4MUJFMTA3QzM2RjYKUldUMk5ud1F2b0VIMkNtSlZMcDhBSWxkVUxCaWNkYUZ6RGRHMC9PSkd1bEdscnhRY3lHNFRTYlEK"
     }
   },
-  "productName": "Moosync",
-  "version": "11.0.2"
+  "productName": "iL3-MuziK",
+  "version": "1.0.0"
 }

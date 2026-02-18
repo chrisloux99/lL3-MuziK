@@ -18,18 +18,47 @@
 
 <!doctype html>
 <html>
-    <head>
-        <meta charset="utf-8" content="0" http-equiv="expires" />
-        <title>Moosync</title>
-        <script data-trunk src="src/js/local_audio_workaround.js"></script>
-        <link data-trunk rel="scss" href="styles/global.scss" />
-        <link data-trunk rel="copy-dir" href="public" />
-        <link
-            data-trunk
-            rel="rust"
-            data-wasm-opt="z"
-            data-wasm-opt-params="--enable-bulk-memory --enable-sign-ext --enable-nontrapping-float-to-int"
-        />
-        <!-- <script data-trunk src="styles/bootstrap/bootstrap.min.js"></script> -->
-    </head>
+
+<head>
+    <meta charset="utf-8" content="0" http-equiv="expires" />
+    <title>iL3-MuziK</title>
+
+    <!-- Base Mini App Metadata -->
+    <meta name="fc:miniapp" content='{
+          "version":"next",
+          "imageUrl":"https://il3muzik.app/embed-image.png",
+          "button":{
+              "title":"Launch iL3-MuziK",
+              "action":{
+              "type":"launch_miniapp",
+              "name":"iL3-MuziK",
+              "url":"https://il3muzik.app",
+              "splashImageUrl":"https://il3muzik.app/splash.png",
+              "splashBackgroundColor":"#667eea"
+              }
+          }
+          }' />
+
+    <!-- Open Graph Meta Tags -->
+    <meta property="og:title" content="iL3-MuziK - Decentralized Music Streaming" />
+    <meta property="og:description"
+        content="Stream music and earn crypto rewards. Artists get 70% instantly on every stream." />
+    <meta property="og:image" content="https://il3muzik.app/og-image.png" />
+    <meta property="og:url" content="https://il3muzik.app" />
+    <meta property="og:type" content="website" />
+
+    <!-- Twitter Meta Tags -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="iL3-MuziK - Decentralized Music Streaming" />
+    <meta name="twitter:description" content="Stream music and earn crypto rewards" />
+    <meta name="twitter:image" content="https://il3muzik.app/twitter-image.png" />
+
+    <script data-trunk src="src/js/local_audio_workaround.js"></script>
+    <link data-trunk rel="scss" href="styles/global.scss" />
+    <link data-trunk rel="copy-dir" href="public" />
+    <link data-trunk rel="rust" data-wasm-opt="z"
+        data-wasm-opt-params="--enable-bulk-memory --enable-sign-ext --enable-nontrapping-float-to-int" />
+    <!-- <script data-trunk src="styles/bootstrap/bootstrap.min.js"></script> -->
+</head>
+
 </html>

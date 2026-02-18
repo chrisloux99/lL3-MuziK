@@ -1,0 +1,29 @@
+{
+    "name": "il3-muzik",
+    "version": "1.0.0",
+    "description": "Decentralized Music Streaming with OnChain Rewards",
+    "type": "module",
+    "scripts": {
+        "dev": "trunk serve",
+        "build": "trunk build --release",
+        "tauri": "tauri",
+        "tauri:dev": "npm run tauri dev",
+        "tauri:build": "npm run tauri build",
+        "lint": "cargo clippy --all",
+        "format": "cargo fmt --all",
+        "test": "cargo test"
+    },
+    "dependencies": {
+        "@farcaster/miniapp-sdk": "^0.2.0",
+        "leptos": "^0.8.11",
+        "serde": "^1.0",
+        "serde_json": "^1.0"
+    },
+    "devDependencies": {
+        "@tauri-apps/cli": "^2.9.1",
+        "trunk": "^0.19.0"
+    },
+    "engines": {
+        "node": ">=18.0.0"
+    }
+}

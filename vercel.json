@@ -1,0 +1,101 @@
+{
+    "version": 2,
+    "name": "il3-muzik",
+    "buildCommand": "cargo install trunk && trunk build --release",
+    "outputDirectory": "dist",
+    "framework": "other",
+    "functions": {
+        "api/**": {
+            "maxDuration": 60
+        }
+    },
+    "env": {
+        "ENVIRONMENT": {
+            "description": "Deployment environment (staging or production)"
+        },
+        "NEXT_PUBLIC_API_URL": {
+            "description": "API endpoint URL"
+        },
+        "NEXT_PUBLIC_DOMAIN": {
+            "description": "App domain (staging.il3muzik.app or il3muzik.app)"
+        },
+        "NEXT_PUBLIC_FARCASTER_API_KEY": {
+            "description": "Farcaster API key for Mini App SDK"
+        }
+    },
+    "regions": [
+        "iad"
+    ],
+    "routes": [
+        {
+            "src": "^/api/(.*)",
+            "dest": "api/$1"
+        },
+        {
+            "src": "^/.well-known/(.*)",
+            "dest": ".well-known/$1",
+            "headers": {
+                "Content-Type": "application/json",
+                "Access-Control-Allow-Origin": "*",
+                "Access-Control-Allow-Methods": "GET, OPTIONS",
+                "Access-Control-Allow-Headers": "Content-Type"
+            }
+        },
+        {
+            "src": "/(.*)",
+            "dest": "index.html"
+        }
+    ],
+    "headers": [
+        {
+            "source": "/(.*)",
+            "headers": [
+                {
+                    "key": "Cache-Control",
+                    "value": "public, max-age=3600, must-revalidate"
+                },
+                {
+                    "key": "X-Content-Type-Options",
+                    "value": "nosniff"
+                },
+                {
+                    "key": "X-Frame-Options",
+                    "value": "SAMEORIGIN"
+                },
+                {
+                    "key": "X-XSS-Protection",
+                    "value": "1; mode=block"
+                },
+                {
+                    "key": "Referrer-Policy",
+                    "value": "strict-origin-when-cross-origin"
+                }
+            ]
+        },
+        {
+            "source": "/(.*)\\.(js|css|wasm)",
+            "headers": [
+                {
+                    "key": "Cache-Control",
+                    "value": "public, max-age=31536000, immutable"
+                }
+            ]
+        },
+        {
+            "source": "/(.*)\\.(png|jpg|jpeg|gif|svg|webp|ico)",
+            "headers": [
+                {
+                    "key": "Cache-Control",
+                    "value": "public, max-age=604800, immutable"
+                }
+            ]
+        }
+    ],
+    "redirects": [
+        {
+            "source": "/health",
+            "destination": "/api/health",
+            "permanent": false
+        }
+    ]
+}

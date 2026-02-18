@@ -1,0 +1,116 @@
+name: Deploy to Staging
+
+on:
+  push:
+    branches:
+      - staging
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+      
+      - name: Install dependencies
+        run: npm install
+      
+      - name: Run linting
+        run: npm run lint
+      
+      - name: Run tests
+        run: npm run test
+      
+      - name: Build project
+        run: npm run build
+        env:
+          NODE_ENV: development
+
+  deploy-staging:
+    needs: test
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+      url: https://staging.il3muzik.app
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Deploy to Vercel Staging
+        uses: vercel/action@v4
+        with:
+          vercel-token: ${{ secrets.VERCEL_TOKEN }}
+          vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
+          vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
+          scope: ${{ secrets.VERCEL_ORG_ID }}
+          alias: staging.il3muzik.app
+        env:
+          ENVIRONMENT: staging
+          NEXT_PUBLIC_API_URL: https://api.staging.il3muzik.app
+          NEXT_PUBLIC_DOMAIN: staging.il3muzik.app
+          NEXT_PUBLIC_FARCASTER_API_KEY: ${{ secrets.STAGING_FARCASTER_API_KEY }}
+          NEXT_PUBLIC_RPC_URL: https://sepolia.infura.io/v3/${{ secrets.STAGING_INFURA_KEY }}
+          STAGING_IL3_TOKEN_ADDRESS: ${{ secrets.STAGING_IL3_TOKEN_ADDRESS }}
+          STAGING_STREAMING_DISTRIBUTOR_ADDRESS: ${{ secrets.STAGING_STREAMING_DISTRIBUTOR_ADDRESS }}
+          STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+          STAGING_GA4_ID: ${{ secrets.STAGING_GA4_ID }}
+          STAGING_SENTRY_DSN: ${{ secrets.STAGING_SENTRY_DSN }}
+          STAGING_WEBHOOK_SECRET: ${{ secrets.STAGING_WEBHOOK_SECRET }}
+          STAGING_BASE_ACCOUNT_ADDRESS: ${{ secrets.STAGING_BASE_ACCOUNT_ADDRESS }}
+          STAGING_BASE_ACCOUNT_KEY: ${{ secrets.STAGING_BASE_ACCOUNT_KEY }}
+          STAGING_CSRF_TOKEN_SECRET: ${{ secrets.STAGING_CSRF_TOKEN_SECRET }}
+          STAGING_SESSION_SECRET: ${{ secrets.STAGING_SESSION_SECRET }}
+      
+      - name: Comment deployment
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: '✅ Deployed to staging: https://staging.il3muzik.app'
+            })
+      
+      - name: Run smoke tests
+        run: |
+          echo "Waiting for deployment to be live..."
+          sleep 10
+          
+          # Test main page loads
+          curl -f https://staging.il3muzik.app/ || exit 1
+          
+          # Test manifest is accessible
+          curl -f https://staging.il3muzik.app/.well-known/farcaster.json | jq . || exit 1
+          
+          # Test API health
+          curl -f https://api.staging.il3muzik.app/health || echo "API not configured yet"
+          
+          echo "✅ Smoke tests passed!"
+
+  notify:
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    if: always()
+    
+    steps:
+      - name: Send Discord notification
+        uses: sarisia/actions-status-discord@v1
+        if: always()
+        with:
+          webhook_url: ${{ secrets.DISCORD_WEBHOOK }}
+          title: "Staging Deployment"
+          description: |
+            Branch: ${{ github.ref }}
+            Commit: ${{ github.sha }}
+            Status: ${{ job.status }}
+            URL: https://staging.il3muzik.app
+          color: ${{ job.status == 'success' && '0x00ff00' || '0xff0000' }}

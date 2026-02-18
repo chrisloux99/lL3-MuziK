@@ -1,9 +1,9 @@
 [package]
-name = "moosync"
+name = "il3-muzik"
 edition = "2021"
-version = "0.0.0"
-authors = ["you"]
-description = "A Tauri App"
+version = "1.0.0"
+authors = ["iL3-MuziK Team"]
+description = "Decentralized Music Platform with OnChain Streaming Rewards"
 
 [dependencies]
 uuid = {version = "1.18.1", features = ["v4", "js"] }
@@ -60,6 +60,15 @@ libsqlite3-sys = { version = "0.35.0", features = ["bundled"] }
 clap = { version = "4.5.50", features = ["derive"] }
 tokio = { version = "1.48.0", features = ["sync"] }
 semver = "1.0.27"
+# Blockchain & Token System
+ethers = { version = "2.0", features = ["abigen", "signers", "contracts"] }
+web3 = { version = "0.19" }
+alloy = { version = "0.1", features = ["signer-mnemonic", "signer-keystore"] }
+tokio-util = "0.7"
+base64 = "0.22"
+sha2 = "0.10"
+keccak256 = "0.1"
+once_cell = "1.19"
 
 [build-dependencies.tauri-build]
 version = "2.5.1"
